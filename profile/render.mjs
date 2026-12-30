@@ -396,32 +396,72 @@ function computeLanguageShares(languages, palette) {
     return [{ name: 'No data', pct: 100, color: palette[0] }];
   }
 
+  const totalAll = safe.reduce((acc, l) => acc + l.bytes, 0);
   const maxSlices = 5;
-  let slices = safe.slice(0, maxSlices).map((l) => ({ name: l.name, bytes: l.bytes }));
-  if (safe.length > maxSlices) {
-    const otherBytes = safe.slice(maxSlices).reduce((acc, l) => acc + l.bytes, 0);
-    if (otherBytes > 0) slices.push({ name: 'Other', bytes: otherBytes });
+  const kept = [];
+  let otherBytes = 0;
+
+  for (const lang of safe) {
+    const sharePct = (lang.bytes / totalAll) * 100;
+    if (kept.length < maxSlices && sharePct >= 0.5) {
+      kept.push({ name: lang.name, bytes: lang.bytes });
+    } else {
+      otherBytes += lang.bytes;
+    }
   }
 
-  const totalBytes = slices.reduce((acc, s) => acc + s.bytes, 0);
-  const raw = slices.map((s, idx) => {
-    const exact = (s.bytes / totalBytes) * 100;
-    return {
-      idx,
-      name: s.name,
-      floor: Math.floor(exact),
-      rem: exact - Math.floor(exact),
-    };
-  });
-
-  let remaining = 100 - raw.reduce((acc, r) => acc + r.floor, 0);
-  const sortedByRem = [...raw].sort((a, b) => b.rem - a.rem || a.idx - b.idx);
-  for (let i = 0; i < sortedByRem.length && remaining > 0; i++) {
-    sortedByRem[i].floor += 1;
-    remaining -= 1;
+  const slices = [...kept];
+  if (otherBytes > 0) {
+    slices.push({ name: 'Other', bytes: otherBytes });
+  }
+  if (!slices.length) {
+    slices.push({ name: safe[0].name, bytes: safe[0].bytes });
   }
 
-  return raw.map((r, idx) => ({
+  const roundTo100 = (items) => {
+    const sumBytes = items.reduce((acc, s) => acc + s.bytes, 0);
+    const raw = items.map((s, idx) => {
+      const exact = (s.bytes / sumBytes) * 100;
+      return { idx, name: s.name, bytes: s.bytes, floor: Math.floor(exact), rem: exact - Math.floor(exact) };
+    });
+    let remaining = 100 - raw.reduce((acc, r) => acc + r.floor, 0);
+    const sortedByRem = [...raw].sort((a, b) => b.rem - a.rem || a.idx - b.idx);
+    for (let i = 0; i < sortedByRem.length && remaining > 0; i++) {
+      sortedByRem[i].floor += 1;
+      remaining -= 1;
+    }
+    return raw;
+  };
+
+  let rounded = roundTo100(slices);
+  // Roll any edge-case 0% slice into Other and re-normalize so every row is >= 1%.
+  if (rounded.some((r) => r.floor === 0)) {
+    const nonZero = [];
+    let droppedBytes = 0;
+    for (const r of rounded) {
+      if (r.floor === 0 || r.name === 'Other') {
+        droppedBytes += r.bytes;
+      } else {
+        nonZero.push({ name: r.name, bytes: r.bytes });
+      }
+    }
+    if (droppedBytes > 0 && nonZero.length > 0) {
+      const recomputed = roundTo100([...nonZero, { name: 'Other', bytes: droppedBytes }]);
+      rounded = recomputed.filter((r) => r.floor > 0);
+      const diff = 100 - rounded.reduce((acc, r) => acc + r.floor, 0);
+      if (diff !== 0 && rounded.length > 0) {
+        rounded[0].floor += diff;
+      }
+    } else {
+      rounded = rounded.filter((r) => r.floor > 0);
+      const diff = 100 - rounded.reduce((acc, r) => acc + r.floor, 0);
+      if (diff !== 0 && rounded.length > 0) {
+        rounded[0].floor += diff;
+      }
+    }
+  }
+
+  return rounded.map((r, idx) => ({
     name: r.name,
     pct: r.floor,
     color: palette[idx % palette.length],
@@ -578,7 +618,8 @@ async function renderHeader(config, avatar, mode, theme) {
               : theme.accentViolet;
         const colBucket = Math.min(9, Math.floor(((c - startCol) / Math.max(1, wordCols)) * 10));
         pixelRects.push(
-          `<rect class="px-on px-b-${Math.max(0, colBucket)}" x="${x}" y="${y}" width="${pxSize}" height="${pxSize}" rx="2.6" fill="${fill}"/>`
+          `<rect x="${x}" y="${y}" width="${pxSize}" height="${pxSize}" rx="2.6" fill="${theme.squares[0]}" opacity="0.55"/>` +
+            `<rect class="px-on px-b-${Math.max(0, colBucket)}" x="${x}" y="${y}" width="${pxSize}" height="${pxSize}" rx="2.6" fill="${fill}"/>`
         );
       } else {
         const noiseRoll = rng();
@@ -609,11 +650,11 @@ async function renderHeader(config, avatar, mode, theme) {
 
   const wordCss = Array.from({ length: 10 }, (_, i) => {
     const s = (8 + i * 1.1).toFixed(1);
-    const e = (s * 1 + 4.5).toFixed(1);
+    const e = (Number(s) + 4.5).toFixed(1);
     return (
-      `@keyframes pxOn${i}{0%,${s}%{opacity:.18;fill:${theme.squares[1]}}` +
-      `${e}%,84%{opacity:1}` +
-      `91%,95%{opacity:.18;fill:${theme.squares[1]}}100%{opacity:1}}` +
+      `@keyframes pxOn${i}{0%,${s}%{opacity:0;transform:scale(.55)}` +
+      `${e}%,84%{opacity:1;transform:scale(1)}` +
+      `91%,95%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}` +
       `.px-b-${i}{animation:pxOn${i} 12s ease-out infinite;}`
     );
   }).join('');
@@ -970,8 +1011,10 @@ async function renderLanguages(data, mode, theme) {
     );
   }
 
+  const rowStep = 31;
+  const legendStartY = Math.round(176 - ((shares.length - 1) * rowStep) / 2 + 5);
   const legendMarkup = shares.map((s, idx) => {
-    const y = 98 + idx * 31;
+    const y = legendStartY + idx * rowStep;
     const barMax = 120;
     const barW = Math.max(4, Math.round((s.pct / 100) * barMax));
     return (
@@ -1059,7 +1102,7 @@ async function renderStreak(data, mode, theme) {
 
   const rects = [];
   const monthMarks = [];
-  let prevMonth = -1;
+  const weekMonths = [];
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   for (let w = 0; w < weeks; w++) {
@@ -1093,13 +1136,25 @@ async function renderStreak(data, mode, theme) {
       }
     }
 
-    if (weekFirstReal) {
-      const m = Number(weekFirstReal.date.split('-')[1]) - 1;
-      if (m !== prevMonth && w < weeks - 1) {
+    weekMonths.push(weekFirstReal ? Number(weekFirstReal.date.split('-')[1]) - 1 : -1);
+  }
+
+  let prevMonth = -1;
+  let lastLabelWeek = -99;
+  for (let w = 0; w < weeks - 1; w++) {
+    const m = weekMonths[w];
+    if (m < 0) continue;
+    if (m !== prevMonth) {
+      prevMonth = m;
+      const skipPartialStart =
+        w === 0 &&
+        ((weekMonths[1] >= 0 && weekMonths[1] !== m) ||
+          (weekMonths[2] >= 0 && weekMonths[2] !== m));
+      if (!skipPartialStart && w - lastLabelWeek >= 3) {
         monthMarks.push(
           `<text x="${(gridX + w * pitch).toFixed(1)}" y="85" font-size="10" fill="${theme.secondary}">${months[m]}</text>`
         );
-        prevMonth = m;
+        lastLabelWeek = w;
       }
     }
   }
@@ -1368,8 +1423,8 @@ async function renderLinkCard(link, index, mode, theme) {
     `<rect x="18" y="20" width="44" height="44" rx="11" fill="${theme.cardElevated}" stroke="${theme.border}" stroke-width="1"/>` +
     getIconMarkup(link.icon, color, 22, 29, 31) +
     `<text x="76" y="38" font-size="15" font-weight="700" fill="${theme.text}">${esc(link.label)}</text>` +
-    `<text x="76" y="57" font-size="11.5" fill="${theme.secondary}">${esc(handle)}</text>` +
-    `<rect class="lk-dot" x="273" y="37" width="10" height="10" rx="2.5" fill="${color}"/>` +
+    `<text x="76" y="57" font-size="10.8" fill="${theme.secondary}">${esc(handle)}</text>` +
+    `<rect class="lk-dot" x="277" y="37.5" width="9" height="9" rx="2.5" fill="${color}"/>` +
     `</g>`;
 
   return wrapSvg({
@@ -1395,21 +1450,29 @@ async function renderFooter(config, mode, theme) {
 
   const barCount = 28;
   const barX = 330;
-  const barSquares = Array.from({ length: barCount }, (_, i) => {
+  const barColors = Array.from({ length: barCount }, (_, i) => {
     const t = i / (barCount - 1);
-    const fill =
-      t < 0.55 ? theme.accent : t < 0.82 ? theme.accentBlue : theme.accentViolet;
-    return `<rect class="ft-sq ft-s-${i}" x="${barX + i * 22}" y="30" width="17" height="17" rx="3.5" fill="${fill}"/>`;
-  }).join('');
+    return t < 0.55 ? theme.accent : t < 0.82 ? theme.accentBlue : theme.accentViolet;
+  });
+  const barSquares = barColors
+    .map(
+      (fill, i) =>
+        `<rect class="ft-sq ft-s-${i}" x="${barX + i * 22}" y="30" width="17" height="17" rx="3.5" fill="${fill}"/>`
+    )
+    .join('');
 
-  const barCss = Array.from({ length: barCount }, (_, i) => {
-    const s = (4 + i * 1.4).toFixed(1);
-    const e = (4 + i * 1.4 + 2.5).toFixed(1);
-    return (
-      `@keyframes ftB${i}{0%,${s}%{fill:${theme.squares[0]};opacity:.45}${e}%,84%{opacity:1}91%,95%{fill:${theme.squares[0]};opacity:.45}100%{opacity:1}}` +
-      `.ft-s-${i}{animation:ftB${i} 12s ease-out infinite;}`
-    );
-  }).join('');
+  const barCss = barColors
+    .map((fill, i) => {
+      const s = (4 + i * 1.4).toFixed(1);
+      const e = (4 + i * 1.4 + 2.5).toFixed(1);
+      return (
+        `@keyframes ftB${i}{0%,${s}%{fill:${theme.squares[0]};opacity:.45}` +
+        `${e}%,84%{fill:${fill};opacity:1}` +
+        `91%,95%{fill:${theme.squares[0]};opacity:.45}100%{fill:${fill};opacity:1}}` +
+        `.ft-s-${i}{animation:ftB${i} 12s ease-out infinite;}`
+      );
+    })
+    .join('');
 
   const extraCss =
     `@media (prefers-reduced-motion: no-preference){` +
