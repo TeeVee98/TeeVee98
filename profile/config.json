@@ -1,0 +1,143 @@
+{
+  "username": "TeeVee98",
+  "shortName": "TEEVEE98",
+  "role": "QC Engineer",
+  "location": "Vietnam",
+  "avatar": {
+    "path": "profile/avatar.jpg",
+    "crop": {
+      "left": 156,
+      "top": 58,
+      "width": 128,
+      "height": 128
+    },
+    "bgThreshold": 150,
+    "bgShadowThreshold": 74,
+    "bgMaxSat": 14
+  },
+  "about": [
+    {
+      "date": "today",
+      "message": "feat(synapse): shipping 52 QA skills & 11 deterministic quality gates"
+    },
+    {
+      "date": "this week",
+      "message": "explore(agents): autonomous Computer Use QA & mutation testing"
+    },
+    {
+      "date": "last month",
+      "message": "release(hub): published @teevee98/synapse-hub to npm, PyPI & Homebrew"
+    },
+    {
+      "date": "2024",
+      "message": "init(qc): started crafting clean test automation & evidence-backed QA"
+    }
+  ],
+  "stack": [
+    { "name": "Python", "icon": "python" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Playwright", "icon": "playwright" },
+    { "name": "Pytest", "icon": "pytest" },
+    { "name": "Cypress", "icon": "cypress" },
+    { "name": "Appium", "icon": "appium" },
+    { "name": "Selenium", "icon": "selenium" },
+    { "name": "Postman", "icon": "postman" },
+    { "name": "k6", "icon": "k6" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Git", "icon": "git" },
+    { "name": "GitHub Actions", "icon": "githubactions" },
+    { "name": "SQLite", "icon": "sqlite" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "Linux", "icon": "linux" }
+  ],
+  "projects": [
+    {
+      "name": "Synapse-Hub",
+      "url": "https://github.com/TeeVee98/Synapse-Hub",
+      "description": "Agentic QA platform with 52 skills, MCP server & 11 quality gates.",
+      "language": "Python",
+      "tags": ["QA Agents", "MCP", "Quality Gates"]
+    },
+    {
+      "name": "homebrew-tap",
+      "url": "https://github.com/TeeVee98/homebrew-tap",
+      "description": "Official Homebrew tap for installing Synapse Hub CLI on macOS & Linux.",
+      "language": "Ruby",
+      "tags": ["Homebrew", "CLI", "Tap"]
+    },
+    {
+      "name": "Synapse Hub Docs",
+      "url": "https://teevee98.github.io/Synapse-Hub/vi/",
+      "description": "Interactive QA playground, skill lookup & bilingual testing handbook.",
+      "language": "TypeScript",
+      "tags": ["Docs", "Playground", "Bilingual"]
+    },
+    {
+      "name": "@teevee98/synapse-hub",
+      "url": "https://www.npmjs.com/package/@teevee98/synapse-hub",
+      "description": "Zero-API-key static QA checks & Clean POM verifier on npm & PyPI.",
+      "language": "JavaScript",
+      "tags": ["npm", "Clean POM", "CLI"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "handle": "@TeeVee98",
+      "url": "https://github.com/TeeVee98",
+      "icon": "github"
+    },
+    {
+      "label": "Synapse Docs",
+      "handle": "Playbook & Wiki",
+      "url": "https://teevee98.github.io/Synapse-Hub/vi/",
+      "icon": "docs"
+    },
+    {
+      "label": "npm",
+      "handle": "@teevee98/synapse-hub",
+      "url": "https://www.npmjs.com/package/@teevee98/synapse-hub",
+      "icon": "npm"
+    },
+    {
+      "label": "PyPI",
+      "handle": "synapse-hub",
+      "url": "https://pypi.org/project/synapse-hub/",
+      "icon": "pypi"
+    }
+  ],
+  "theme": {
+    "name": "Synapse Neural QA",
+    "dark": {
+      "card": "#0B1322",
+      "cardElevated": "#101D30",
+      "border": "#243454",
+      "text": "#F8FBFF",
+      "secondary": "#A1B1C9",
+      "accent": "#51F0CE",
+      "accentBlue": "#5D9EFF",
+      "accentViolet": "#A88BFF",
+      "success": "#64E59A",
+      "warning": "#FFD16B",
+      "squares": ["#142336", "#0D3B46", "#10676E", "#1BB3A5", "#51F0CE"],
+      "avatarShades": ["#111E30", "#0C2D39", "#0E4C58", "#14727A", "#20A29E", "#38D1BA", "#51F0CE"],
+      "langPalette": ["#51F0CE", "#5D9EFF", "#A88BFF", "#FFD16B", "#FF91A0", "#64E59A"]
+    },
+    "light": {
+      "card": "#F6F9FD",
+      "cardElevated": "#E5EFF9",
+      "border": "#C3D4E6",
+      "text": "#081A30",
+      "secondary": "#42566F",
+      "accent": "#006C6A",
+      "accentBlue": "#2058BD",
+      "accentViolet": "#6035A2",
+      "success": "#00633A",
+      "warning": "#874B00",
+      "squares": ["#E2EDF7", "#B7E7E0", "#6BC9BE", "#1B9A93", "#006C6A"],
+      "avatarShades": ["#E2EDF7", "#C6ECE7", "#8ED8CE", "#4BB9AE", "#188F8A", "#006C6A", "#053B42"],
+      "langPalette": ["#006C6A", "#2058BD", "#6035A2", "#B56A00", "#AF173B", "#00633A"]
+    }
+  }
+}
