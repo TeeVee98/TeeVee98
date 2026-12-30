@@ -89,22 +89,22 @@
       "icon": "github"
     },
     {
+      "label": "LinkedIn",
+      "handle": "pham-the-vi-qa",
+      "url": "https://www.linkedin.com/in/pham-the-vi-qa/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "vpham295998@gmail.com",
+      "url": "mailto:vpham295998@gmail.com",
+      "icon": "gmail"
+    },
+    {
       "label": "Synapse Docs",
       "handle": "Playbook & Wiki",
       "url": "https://teevee98.github.io/Synapse-Hub/vi/",
       "icon": "docs"
-    },
-    {
-      "label": "npm",
-      "handle": "@teevee98/synapse-hub",
-      "url": "https://www.npmjs.com/package/@teevee98/synapse-hub",
-      "icon": "npm"
-    },
-    {
-      "label": "PyPI",
-      "handle": "synapse-hub",
-      "url": "https://pypi.org/project/synapse-hub/",
-      "icon": "pypi"
     }
   ],
   "theme": {

@@ -116,6 +116,18 @@ const CUSTOM_ICONS = {
       '<path d="M5 20a2 2 0 0 1 2-2h12" />' +
       '<path d="M9 7.5h6M9 11.5h6M9 15.5h3.5" />',
   },
+  linkedin: {
+    type: 'stroke',
+    markup:
+      '<rect x="3" y="3" width="18" height="18" rx="3.5" />' +
+      '<path d="M8 11v5.5M8 8.2v.1M12 16.5v-3.2a2.2 2.2 0 0 1 4.4 0v3.2M12 11v5.5" />',
+  },
+  mail: {
+    type: 'stroke',
+    markup:
+      '<rect x="3" y="5" width="18" height="14" rx="2.5" />' +
+      '<path d="M3.5 6.5L12 13l8.5-6.5" />',
+  },
   fallback: {
     type: 'stroke',
     markup: '<rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 12h7M12 8.5v7" />',
